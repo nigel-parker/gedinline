@@ -136,4 +136,26 @@ class XrefCollectorSpec extends Specification {
 
             xrefCollector.getUnsatisfiedPointers() == [] as Set
     }
+
+    void 'cross-reference identifiers must be unique across record types'() {
+
+        given:
+
+            def xrefCollector = new XrefCollector()
+            def gedcomVersion = GedcomVersion.V_70
+
+        when:
+
+            xrefCollector.addLabel(new Pointer('@X1@', gedcomVersion), new Tag('INDI'))
+            xrefCollector.addLabel(new Pointer('@X1@', gedcomVersion), new Tag(secondTag))
+
+        then:
+
+            def e = thrown(GedcomException)
+            e.message == 'Duplicate occurrence of label @X1@'
+
+        where:
+
+            secondTag << ['FAM', '_LOC']
+    }
 }

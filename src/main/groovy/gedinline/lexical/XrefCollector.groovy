@@ -1,5 +1,6 @@
 package gedinline.lexical
 
+import gedinline.main.*
 import gedinline.tagtree.*
 import gedinline.value.*
 import groovy.transform.*
@@ -12,6 +13,9 @@ class XrefCollector {
     // GEDCOM 7 pointers under extension tags: these may point to a record of any type
     private Set<Pointer> extensionPointers = [] as Set
 
+    // Cross-reference identifiers share one namespace across all record types
+    private Set<Pointer> allLabels = [] as Set
+
     XrefCollector() {
         XrefType.values().each { XrefType xrefType ->
             map.put(xrefType.toString(), new XrefStore())
@@ -19,7 +23,12 @@ class XrefCollector {
     }
 
     void addLabel(Pointer label, Tag tag) {
+        if (label in allLabels) {
+            throw new GedcomException('Duplicate occurrence of label ' + label)
+        }
+
         getXrefStore(tag).addLabel(label)
+        allLabels << label
     }
 
     void addPointer(Pointer pointer, Tag tag) {
@@ -38,11 +47,9 @@ class XrefCollector {
 
     Set<Pointer> getUnsatisfiedPointers() {
         def set = [] as Set
-        def allLabels = [] as Set
 
         map.keySet().each { String key ->
             set.addAll(map[key].getUnsatisfiedPointers())
-            allLabels.addAll(map[key].labels)
         }
 
         set.addAll(extensionPointers.findAll { !allLabels.contains(it) })

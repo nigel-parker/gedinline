@@ -129,6 +129,7 @@ class GedInlineValidatorSpec extends FileReaderSpecification {
 
             'extension-calendar.ged'        || 0                    | ''
             'extension-enum-values.ged'     || 0                    | ''
+            'duplicate-xref.ged'            || 2                    | 'Duplicate occurrence of label @X1@'
             'extension-pointers.ged'        || 0                    | ''
             'extension-pointers-bad.ged'    || 2                    | "Can't find pointer reference @NOPE@ in file"
             'extension-enum-values-bad.ged' || 3                    | ''
