@@ -6,6 +6,10 @@ import gedinline.lexical.InputRecord;
 import gedinline.lexical.Tag;
 
 import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static gedinline.main.OutputReport.*;
 
@@ -13,6 +17,7 @@ public class StructureListener {
 
     private long millis;
     private OutputReport outputReport;
+    private final Set<String> userDefinedTags = new TreeSet<>();
 
     public StructureListener(PrintWriter printWriter) {
         millis = System.currentTimeMillis();
@@ -54,6 +59,27 @@ public class StructureListener {
         return outputReport.getCounter(WARNING);
     }
 
+    /**
+     * GEDCOM 7: lists the extension tags used in the file which the schema in the header does not document. The
+     * specification recommends against undocumented extension tags, so this is reported but is not a warning. Nothing
+     * is reported for a file which uses no extension tags at all.
+     */
+    public void reportUndocumentedExtensionTags(ExtensionSchema extensionSchema) {
+        if (userDefinedTags.isEmpty()) {
+            return;
+        }
+
+        List<String> undocumented = new ArrayList<>();
+
+        for (String tag : userDefinedTags) {
+            if (extensionSchema.getUri(Tag.getInstance(tag, GedcomVersion.V_70)) == null) {
+                undocumented.add(tag);
+            }
+        }
+
+        outputReport.reportValue(UNDOCUMENTED_EXTENSION_TAGS, undocumented.isEmpty() ? "None" : String.join(", ", undocumented));
+    }
+
     public void handleGedcomVersion(GedcomVersion gedcomVersion) {
         outputReport.reportValue(GEDCOM_VERSION_ASSUMED, gedcomVersion.toString());
     }
@@ -80,6 +106,7 @@ public class StructureListener {
             outputReport.incrementCounter(FAMILY);
         } else if (tag.isUserDefined()) {
             outputReport.incrementCounter(USER_DEFINED);
+            userDefinedTags.add(tag.toString());
         } else if (tag.equals(Tag.SEX)) {
             if (value.equals("M")) {
                 outputReport.incrementCounter(MALE);

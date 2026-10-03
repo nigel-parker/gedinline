@@ -132,7 +132,9 @@ class GedInlineValidatorSpec extends FileReaderSpecification {
             'duplicate-xref.ged'            || 2                    | 'Duplicate occurrence of label @X1@'
             'extension-pointers.ged'        || 0                    | ''
             'extension-substructures.ged'   || 0                    | ''
-            'relocated-structures.ged'      || 0                    | ''
+            'relocated-structures.ged'      || 0                    | 'Undocumented extension tags    None'
+            'extension-substructures.ged'   || 0                    | 'Undocumented extension tags    _ISODATE, _LOC, _POP'
+            'extension-pointers.ged'        || 0                    | 'Undocumented extension tags    _LOC, _NONE, _PARENT, _PERSON, _WITNESS'
             'relocated-structures-bad.ged'  || 6                    | 'Extension tag _DATE is defined more than once in SCHMA'
             'relocated-structures-bad.ged'  || 6                    | 'Relocated structure _DATE is not allowed under BIRT, which already has a DATE substructure of type g7:DATE'
             'relocated-structures-bad.ged'  || 6                    | 'Relocated structure _DATE cannot be used as a record'
@@ -205,5 +207,25 @@ class GedInlineValidatorSpec extends FileReaderSpecification {
             'w01.ged'                    || 'G'
             'w12.ged'                    || 'Reunion'
             'w13.ged'                    || 'Reunion'
+    }
+
+    void 'undocumented extension tags are not reported for #filename'() {
+
+        given:
+
+            def stringWriter = new StringWriter()
+            def gedcomValidator = new GedInlineValidator(getInputStream(filename), filename, new PrintWriter(stringWriter))
+            gedcomValidator.validate()
+
+        expect:
+
+            !stringWriter.toString().contains('Undocumented extension tags')
+
+        where:
+
+            filename           | comment
+
+            'w01.ged'          | 'before GEDCOM 7'
+            'fs-minimal70.ged' | 'GEDCOM 7 without extension tags'
     }
 }

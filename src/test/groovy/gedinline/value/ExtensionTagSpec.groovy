@@ -21,5 +21,7 @@ class ExtensionTagSpec extends Specification {
 
             'SKYPEID http://xmlns.com/foaf/0.1/skypeID'  | false
             '_SKYPEID www.sottovoce.no'                  | false
+            '_ http://xmlns.com/foaf/0.1/skypeID'        | false
+            '_skypeid http://xmlns.com/foaf/0.1/skypeID' | false
     }
 }

@@ -37,6 +37,7 @@ public class OutputReport {
     public static final String SUBMITTED_BY = "Submitted by";
     public static final String UNKNOWN_GENDER = "Other";
     public static final String USER_DEFINED = "User-defined";
+    public static final String UNDOCUMENTED_EXTENSION_TAGS = "Undocumented extension tags";
     public static final String WARNING = "Warnings";
     public static final String WARNINGS_PER_10000_LINES = "Warnings per 10000 lines";
     public static final String LINES_PER_SECOND = "Lines per second";
@@ -65,6 +66,7 @@ public class OutputReport {
         add(new Counter(RECORD, "Number of records"));
         add(new Counter(WARNING, "Total number of warning messages"));
         add(new Counter(USER_DEFINED, "Number of lines with user-defined tags"));
+        add(new Counter(UNDOCUMENTED_EXTENSION_TAGS, VALUE));
         add(null);
         add(new Counter(INDIVIDUAL, "Number of individuals in the GEDCOM file"));
         add(new Counter(MALE, "Number of males"));
@@ -195,8 +197,15 @@ public class OutputReport {
         printWriter.println("");
     }
 
+    // Value lines which are left out of the report altogether unless a value has been reported for them
+    private static final Set<String> OPTIONAL_VALUES = Set.of(UNDOCUMENTED_EXTENSION_TAGS);
+
     private void printReportLine(String type) {
         boolean isValue = !tellere.containsKey(type);
+
+        if (isValue && OPTIONAL_VALUES.contains(type) && !values.containsKey(type)) {
+            return;
+        }
 
         String col1;
         String col2;

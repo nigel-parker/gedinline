@@ -101,6 +101,7 @@ public class GedInlineValidator {
 
             // Created when the first record arrives, so that the extension schema in the header is known to it
             RecordValidator recordValidator = null;
+            ExtensionSchema extensionSchema = ExtensionSchema.empty();
 
             if (parallelism > 1) {
                 executor = Executors.newFixedThreadPool(parallelism, new ValidationThreadFactory());
@@ -119,7 +120,7 @@ public class GedInlineValidator {
                 Future<RecordResult> future = null;
 
                 if (recordValidator == null) {
-                    ExtensionSchema extensionSchema = gedcomVersion.is70() && tag.equals(Tag.HEAD)
+                    extensionSchema = gedcomVersion.is70() && tag.equals(Tag.HEAD)
                             ? new ExtensionSchema(inputRecord, tagTreeGrammar)
                             : ExtensionSchema.empty();
                     parseWarnings.addAll(extensionSchema.getWarnings());
@@ -161,6 +162,11 @@ public class GedInlineValidator {
 
             replay(parseBuffer.drain());
             linkListener.reportMissingLinks();
+
+            if (gedcomVersion.is70()) {
+                structureListener.reportUndocumentedExtensionTags(extensionSchema);
+            }
+
             structureListener.closeNormal();
             return true;
 

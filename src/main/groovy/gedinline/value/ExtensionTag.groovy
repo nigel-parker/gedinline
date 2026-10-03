@@ -11,7 +11,7 @@ class ExtensionTag extends Validator{
 
     boolean isValid(String s, GedcomVersion gedcomVersion) {
 
-        def regex = /_[A-Z0-9_]* (?<URI>.*)/
+        def regex = /_[A-Z0-9_]+ (?<URI>.*)/
 
         def matcher = s =~ regex
 
