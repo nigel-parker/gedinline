@@ -127,6 +127,7 @@ class GedInlineValidatorSpec extends FileReaderSpecification {
 
             filename                   || expectedWarningCount | expectedContent
 
+            'extension-calendar.ged'        || 0                    | ''
             'extension-enum-values.ged'     || 0                    | ''
             'extension-enum-values-bad.ged' || 3                    | ''
             'fs-escapes.ged'           || 0                    | ''

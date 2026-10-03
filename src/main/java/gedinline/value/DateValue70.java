@@ -25,6 +25,12 @@ public class DateValue70 {
     private static final String JULIAN_REGEX = "^(" + DAYS + "?" + MONTHS + " )?" + YEARS + "( BCE)?$";
     private static final Pattern JULIAN_PATTERN = Pattern.compile(JULIAN_REGEX);
 
+    // An extension calendar must use extension tags for its months; its epoch may be BCE or an extension tag
+    private static final String EXTENSION_TAG = "_[A-Z0-9_]+";
+    private static final String EXTENSION_CALENDAR_REGEX =
+            "^" + EXTENSION_TAG + " (" + DAYS + "?" + EXTENSION_TAG + " )?" + YEARS + "( BCE| " + EXTENSION_TAG + ")?$";
+    private static final Pattern EXTENSION_CALENDAR_PATTERN = Pattern.compile(EXTENSION_CALENDAR_REGEX);
+
     private static final String CAL_FRENCH = "FRENCH_R ";
     private static final String CAL_GREGORIAN = "GREGORIAN ";
     private static final String CAL_HEBREW = "HEBREW ";
@@ -96,6 +102,9 @@ public class DateValue70 {
         } else if (s1.startsWith(CAL_GREGORIAN)) {
             return isValidGregorianDate(StringUtils.substringAfter(s1, CAL_GREGORIAN));
 
+        } else if (s1.startsWith("_")) {
+            return isValidExtensionCalendarDate(s1);
+
         } else {
             return isValidGregorianDate(s1);
         }
@@ -134,6 +143,10 @@ public class DateValue70 {
         }
 
         return b;
+    }
+
+    private static boolean isValidExtensionCalendarDate(String s1) {
+        return EXTENSION_CALENDAR_PATTERN.matcher(s1).find();
     }
 
     private static boolean isValidJulianDate(String s1) {

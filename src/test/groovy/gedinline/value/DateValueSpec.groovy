@@ -115,6 +115,25 @@ class DateValueSpec extends Specification {
             'from JAN 1972'                                   || false
             'INT HEBREW 2 TVT 5758 (interpreted Hebrew date)' || false
             'INT JAN 1972 (says so in the census)'            || false
+            '_MYCAL 1 _MON 2000'                              || true
+            '_MYCAL _MON 2000'                                || true
+            '_MYCAL 2000'                                     || true
+            '_MYCAL 2000 _EPOCH'                              || true
+            '_MYCAL 2000 BCE'                                 || true
+            '_MYCAL 1 _MON 2000 _EPOCH'                       || true
+            'ABT _MYCAL 1 _MON 2000'                          || true
+            'FROM _MYCAL 1 _MON 2000 TO _MYCAL 2000'          || true
+            'BET _MYCAL 1 _MON 2000 AND 1 JAN 2001'           || true
+
+            '_MYCAL 1 JAN 2000'                               || false
+            '_MYCAL'                                          || false
+            '_MYCAL _MON'                                     || false
+            '_ 2000'                                          || false
+            'GREGORIAN 1 _MON 2000'                           || false
+            '1 _MON 2000'                                     || false
+            '2000 _EPOCH'                                     || false
+            'JULIAN 2000 _EPOCH'                              || false
+
             'INT JAN 1972 (says so in )(the census)'          || false
             '(date phrase)'                                   || false
             '()'                                              || false
