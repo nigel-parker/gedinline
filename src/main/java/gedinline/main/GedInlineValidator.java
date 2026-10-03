@@ -99,7 +99,7 @@ public class GedInlineValidator {
                 expandedGrammarMap.put(Tag.getInstance(entry.getKey()), tagTreeGrammar.expand(entry.getValue()));
             }
 
-            RecordValidator recordValidator = new RecordValidator(valueGrammar, gedcomVersion);
+            RecordValidator recordValidator = new RecordValidator(valueGrammar, gedcomVersion, tagTreeGrammar);
 
             if (parallelism > 1) {
                 executor = Executors.newFixedThreadPool(parallelism, new ValidationThreadFactory());
@@ -128,6 +128,12 @@ public class GedInlineValidator {
                         } else {
                             future = executor.submit(() -> recordValidator.validate(inputRecord, tagTree));
                         }
+                    }
+                } else if (gedcomVersion.is70()) {
+                    if (executor == null) {
+                        future = CompletableFuture.completedFuture(recordValidator.validateExtensionRecord(inputRecord));
+                    } else {
+                        future = executor.submit(() -> recordValidator.validateExtensionRecord(inputRecord));
                     }
                 }
 

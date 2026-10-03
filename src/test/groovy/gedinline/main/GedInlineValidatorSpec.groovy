@@ -131,6 +131,9 @@ class GedInlineValidatorSpec extends FileReaderSpecification {
             'extension-enum-values.ged'     || 0                    | ''
             'duplicate-xref.ged'            || 2                    | 'Duplicate occurrence of label @X1@'
             'extension-pointers.ged'        || 0                    | ''
+            'extension-substructures.ged'   || 0                    | ''
+            'extension-substructures-bad.ged' || 5                  | 'Tag BOGUS under extension _LOC is not a standard tag'
+            'extension-substructures-bad.ged' || 5                  | "Invalid content for DATE tag under extension _LOC: 'STILL BAD'"
             'extension-pointers-bad.ged'    || 2                    | "Can't find pointer reference @NOPE@ in file"
             'extension-enum-values-bad.ged' || 3                    | ''
             'fs-escapes.ged'           || 0                    | ''

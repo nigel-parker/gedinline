@@ -1,6 +1,7 @@
 package gedinline.tagtree;
 
 import gedinline.lexical.GedcomVersion;
+import gedinline.lexical.Tag;
 import gedinline.main.ValidatorBugException;
 import gedinline.util.IOUtils;
 import gedinline.util.StringUtils;
@@ -14,9 +15,34 @@ public class TagTreeGrammar {
     private Map<String, List<String>> subtrees = new HashMap<>();
     private GedcomVersion gedcomVersion;
 
+    // Every payload definition each standard tag has anywhere in the grammar, "" meaning no payload
+    private final Map<Tag, Set<String>> standardPayloads = new HashMap<>();
+
     public TagTreeGrammar(GedcomVersion gedcomVersion) {
         this.gedcomVersion = gedcomVersion;
         handleFile(gedcomVersion.getTagTree());
+        indexStandardPayloads();
+    }
+
+    private void indexStandardPayloads() {
+        for (List<String> lines : subtrees.values()) {
+            for (String line : lines) {
+                SyntaxTreeNode node = new SyntaxTreeNode(line);
+
+                if (node.isTag()) {
+                    standardPayloads.computeIfAbsent(node.getTag(), k -> new HashSet<>()).add(node.getSyntaxElementId());
+                }
+            }
+        }
+    }
+
+    /**
+     * The payload definitions a standard tag has anywhere in the grammar, or null if the tag is not a standard tag.
+     * Used for extension-defined substructures, whose payload should match at least one standard use of the tag.
+     */
+    public Set<String> getStandardPayloads(Tag tag) {
+        Set<String> result = standardPayloads.get(tag);
+        return result == null ? null : Collections.unmodifiableSet(result);
     }
 
     private void handleFile(String filename) {

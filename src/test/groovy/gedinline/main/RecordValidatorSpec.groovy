@@ -70,4 +70,48 @@ class RecordValidatorSpec extends Specification {
             warnings*.lineNumber == [4, 7]
             warnings*.message == ['Tag HUSB occurs more than once', 'Tag FOO is not allowed under FAM']
     }
+
+    void 'standard tags beneath an extension structure must match some standard payload for that tag'() {
+
+        given:
+
+            def gedcom = '''0 HEAD
+1 GEDC
+2 VERS 7.0
+0 @I1@ INDI
+1 _LOC
+2 DATE NOT A DATE
+2 BOGUS x
+2 NAME Oslo
+3 DATE FROM 1800 TO 1900
+3 _POP 1000
+4 DATE 1 JAN 1900
+4 DATE ALSO BAD
+2 SEX Q
+2 NOTE a note
+3 CONT more
+3 DATE NESTED BAD
+0 TRLR
+'''
+            def records = new RecordCollector(new ByteArrayInputStream(gedcom.bytes)).inputRecords
+            def indi = records.find { it.inputLine.tag.tag == 'INDI' }
+            def version = GedcomVersion.V_70
+            def tagTree = new TagTreeGrammar(version).expand('INDIVIDUAL_RECORD')
+
+        when:
+
+            def result = new RecordValidator(new ValueGrammar(version), version).validate(indi, tagTree)
+            def warnings = result.events.findAll { it instanceof Warning } as List<Warning>
+
+        then:
+
+            warnings*.lineNumber == [6, 7, 12, 13, 16]
+            warnings*.message == [
+                    "Invalid content for DATE tag under extension _LOC: 'NOT A DATE' does not match any standard DATE payload",
+                    'Tag BOGUS under extension _LOC is not a standard tag',
+                    "Invalid content for DATE tag under extension _POP: 'ALSO BAD' does not match any standard DATE payload",
+                    "Invalid content for SEX tag under extension _LOC: 'Q' does not match any standard SEX payload",
+                    "Invalid content for DATE tag under extension _LOC: 'NESTED BAD' does not match any standard DATE payload",
+            ]
+    }
 }

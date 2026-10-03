@@ -9,6 +9,7 @@ import gedinline.main.RecordResult.Warning;
 import gedinline.tagtree.Occurrence;
 import gedinline.tagtree.SyntaxTreeNode;
 import gedinline.tagtree.TagTree;
+import gedinline.tagtree.TagTreeGrammar;
 import gedinline.util.StringUtils;
 import gedinline.value.ExpressionParser;
 import gedinline.value.ParsingResult;
@@ -31,14 +32,28 @@ public class RecordValidator {
 
     private final ValueGrammar valueGrammar;
     private final GedcomVersion gedcomVersion;
+    private final TagTreeGrammar tagTreeGrammar;
 
     public RecordValidator(ValueGrammar valueGrammar, GedcomVersion gedcomVersion) {
+        this(valueGrammar, gedcomVersion, new TagTreeGrammar(gedcomVersion));
+    }
+
+    public RecordValidator(ValueGrammar valueGrammar, GedcomVersion gedcomVersion, TagTreeGrammar tagTreeGrammar) {
         this.valueGrammar = valueGrammar;
         this.gedcomVersion = gedcomVersion;
+        this.tagTreeGrammar = tagTreeGrammar;
     }
 
     public RecordResult validate(InputRecord inputRecord, TagTree tagTree) {
         return new Run().validate(inputRecord, tagTree);
+    }
+
+    /**
+     * Validates a GEDCOM 7 extension record, i.e. a level-0 record with an extension tag. There is no grammar for
+     * the record itself, but its standard-tag substructures are checked as extension-defined substructures.
+     */
+    public RecordResult validateExtensionRecord(InputRecord inputRecord) {
+        return new Run().validateExtensionRecord(inputRecord);
     }
 
     static boolean checkOccurrenceRules(Occurrence occurrence, int tagCount) {
@@ -74,6 +89,12 @@ public class RecordValidator {
         RecordResult validate(InputRecord inputRecord, TagTree tagTree) {
             warningCollector.redirect(result::add);
             validateRecord(inputRecord, tagTree);
+            return result;
+        }
+
+        RecordResult validateExtensionRecord(InputRecord inputRecord) {
+            warningCollector.redirect(result::add);
+            validateExtensionStructure(inputRecord);
             return result;
         }
 
@@ -166,7 +187,71 @@ public class RecordValidator {
                     if (tagTree3 != null) {
                         validateRecord(inputrecord2, tagTree3); // recurse
                     }
+                } else if (gedcomVersion.is70()) {
+                    validateExtensionStructure(inputrecord2);
                 }
+            }
+        }
+
+        /**
+         * GEDCOM 7: a tagged extension structure has no grammar, but each standard tag beneath it is an
+         * extension-defined substructure whose payload should match at least one standard use of that tag. This
+         * applies all the way down, through nested standard and extension tags alike.
+         */
+        private void validateExtensionStructure(InputRecord extension) {
+            validateExtensionStructure(extension, extension.getInputLine().getTag());
+        }
+
+        // extensionTag is the nearest enclosing tagged extension structure, which is what defines the meaning of
+        // every standard tag beneath it, however deeply nested
+        private void validateExtensionStructure(InputRecord node, Tag extensionTag) {
+            for (InputRecord child : node.getInputRecords()) {
+                Tag tag = child.getInputLine().getTag();
+
+                if (tag.isContinuationTag()) {
+                    continue;
+                }
+
+                if (tag.isUserDefined()) {
+                    validateExtensionStructure(child, tag);
+                } else {
+                    validateExtensionDefinedSubstructure(child.getInputLine(), extensionTag);
+                    validateExtensionStructure(child, extensionTag);
+                }
+            }
+        }
+
+        private void validateExtensionDefinedSubstructure(InputLine inputLine, Tag extensionTag) {
+            Tag tag = inputLine.getTag();
+            Set<String> payloads = tagTreeGrammar.getStandardPayloads(tag);
+
+            if (payloads == null) {
+                warningCollector.warning(inputLine, "Tag " + tag + " under extension " + extensionTag + " is not a standard tag");
+                return;
+            }
+
+            for (String syntaxElementId : payloads) {
+                if (matchesPayload(inputLine, syntaxElementId)) {
+                    return;
+                }
+            }
+
+            warningCollector.warning(inputLine, "Invalid content for " + tag + " tag under extension " + extensionTag
+                    + ": '" + inputLine.getValue() + "' does not match any standard " + tag + " payload");
+        }
+
+        private boolean matchesPayload(InputLine inputLine, String syntaxElementId) {
+            String value = inputLine.getValue();
+
+            if (syntaxElementId.equals("")) {
+                return value.equals("");
+            }
+
+            try {
+                SyntaxElement syntaxElement = valueGrammar.find(syntaxElementId);
+                return new ExpressionParser(syntaxElement, valueGrammar, gedcomVersion).parse(value).parsedEverythingOk();
+            } catch (Exception e) {
+                return false;
             }
         }
 
