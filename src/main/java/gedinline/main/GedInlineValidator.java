@@ -99,7 +99,8 @@ public class GedInlineValidator {
                 expandedGrammarMap.put(Tag.getInstance(entry.getKey()), tagTreeGrammar.expand(entry.getValue()));
             }
 
-            RecordValidator recordValidator = new RecordValidator(valueGrammar, gedcomVersion, tagTreeGrammar);
+            // Created when the first record arrives, so that the extension schema in the header is known to it
+            RecordValidator recordValidator = null;
 
             if (parallelism > 1) {
                 executor = Executors.newFixedThreadPool(parallelism, new ValidationThreadFactory());
@@ -117,6 +118,16 @@ public class GedInlineValidator {
                 List<Warning> parseWarnings = parseBuffer.drain();
                 Future<RecordResult> future = null;
 
+                if (recordValidator == null) {
+                    ExtensionSchema extensionSchema = gedcomVersion.is70() && tag.equals(Tag.HEAD)
+                            ? new ExtensionSchema(inputRecord, tagTreeGrammar)
+                            : ExtensionSchema.empty();
+                    parseWarnings.addAll(extensionSchema.getWarnings());
+                    recordValidator = new RecordValidator(valueGrammar, gedcomVersion, tagTreeGrammar, extensionSchema);
+                }
+
+                final RecordValidator validator = recordValidator;
+
                 if (!tag.isUserDefined()) {
                     if (!recordMap.containsKey(tag.toString())) {
                         parseWarnings.add(new Warning(inputLine.getLineNumber(), "Ignoring unknown record type at level 0: " + tag));
@@ -124,16 +135,16 @@ public class GedInlineValidator {
                         TagTree tagTree = expandedGrammarMap.get(tag);
 
                         if (executor == null) {
-                            future = CompletableFuture.completedFuture(recordValidator.validate(inputRecord, tagTree));
+                            future = CompletableFuture.completedFuture(validator.validate(inputRecord, tagTree));
                         } else {
-                            future = executor.submit(() -> recordValidator.validate(inputRecord, tagTree));
+                            future = executor.submit(() -> validator.validate(inputRecord, tagTree));
                         }
                     }
                 } else if (gedcomVersion.is70()) {
                     if (executor == null) {
-                        future = CompletableFuture.completedFuture(recordValidator.validateExtensionRecord(inputRecord));
+                        future = CompletableFuture.completedFuture(validator.validateExtensionRecord(inputRecord));
                     } else {
-                        future = executor.submit(() -> recordValidator.validateExtensionRecord(inputRecord));
+                        future = executor.submit(() -> validator.validateExtensionRecord(inputRecord));
                     }
                 }
 

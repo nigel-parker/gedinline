@@ -18,10 +18,49 @@ public class TagTreeGrammar {
     // Every payload definition each standard tag has anywhere in the grammar, "" meaning no payload
     private final Map<Tag, Set<String>> standardPayloads = new HashMap<>();
 
+    // GEDCOM 7 only: every structure with a g7 identifier, expanded, keyed by that identifier
+    private final Map<String, TagTree> structures = new HashMap<>();
+
     public TagTreeGrammar(GedcomVersion gedcomVersion) {
         this.gedcomVersion = gedcomVersion;
         handleFile(gedcomVersion.getTagTree());
         indexStandardPayloads();
+
+        if (gedcomVersion.is70()) {
+            indexStructures();
+        }
+    }
+
+    private void indexStructures() {
+        for (String name : new ArrayList<>(subtrees.keySet())) {
+            for (TagTree tagTree : getSubtree(name)) {
+                indexStructures(tagTree);
+            }
+        }
+    }
+
+    private void indexStructures(TagTree tagTree) {
+        SyntaxTreeNode node = tagTree.getSyntaxTreeNode();
+
+        if (node.isTag()) {
+            String id = node.getSyntaxElementId();
+
+            if (id.startsWith("g7:") && !id.startsWith("g7:record-") && !structures.containsKey(id)) {
+                structures.put(id, expand(tagTree, node.getOccurrence()).get(0));
+            }
+        }
+
+        for (TagTree subtree : tagTree.getSubtrees()) {
+            indexStructures(subtree);
+        }
+    }
+
+    /**
+     * The expanded grammar of the GEDCOM 7 structure with the given identifier, such as "g7:DATE", or null if there
+     * is no such structure. Records are not included, since they cannot be relocated.
+     */
+    public TagTree getStructure(String structureId) {
+        return structures.get(structureId);
     }
 
     private void indexStandardPayloads() {

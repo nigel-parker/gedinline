@@ -1,0 +1,15 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+1 SCHMA
+2 TAG _DATE https://gedcom.io/terms/v7/DATE
+2 TAG _LOC https://example.com/loc
+0 @I1@ INDI
+1 NAME John /Doe/
+2 _DATE FROM 6 APR 1917 TO 11 NOV 1918
+3 PHRASE During the Great War
+1 _LOC
+2 _DATE 1 JAN 2000
+1 BIRT
+2 DATE 1 JAN 1900
+0 TRLR

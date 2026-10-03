@@ -132,6 +132,12 @@ class GedInlineValidatorSpec extends FileReaderSpecification {
             'duplicate-xref.ged'            || 2                    | 'Duplicate occurrence of label @X1@'
             'extension-pointers.ged'        || 0                    | ''
             'extension-substructures.ged'   || 0                    | ''
+            'relocated-structures.ged'      || 0                    | ''
+            'relocated-structures-bad.ged'  || 6                    | 'Extension tag _DATE is defined more than once in SCHMA'
+            'relocated-structures-bad.ged'  || 6                    | 'Relocated structure _DATE is not allowed under BIRT, which already has a DATE substructure of type g7:DATE'
+            'relocated-structures-bad.ged'  || 6                    | 'Relocated structure _DATE cannot be used as a record'
+            'relocated-structures-bad.ged'  || 6                    | "Invalid content for _DATE tag: 'NOT A DATE' is not a valid <g7:DATE>"
+            'relocated-structures-bad.ged'  || 6                    | 'Tag BOGUS is not allowed under _DATE'
             'extension-substructures-bad.ged' || 5                  | 'Tag BOGUS under extension _LOC is not a standard tag'
             'extension-substructures-bad.ged' || 5                  | "Invalid content for DATE tag under extension _LOC: 'STILL BAD'"
             'extension-pointers-bad.ged'    || 2                    | "Can't find pointer reference @NOPE@ in file"

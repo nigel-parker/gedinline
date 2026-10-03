@@ -33,15 +33,21 @@ public class RecordValidator {
     private final ValueGrammar valueGrammar;
     private final GedcomVersion gedcomVersion;
     private final TagTreeGrammar tagTreeGrammar;
+    private final ExtensionSchema extensionSchema;
 
     public RecordValidator(ValueGrammar valueGrammar, GedcomVersion gedcomVersion) {
         this(valueGrammar, gedcomVersion, new TagTreeGrammar(gedcomVersion));
     }
 
     public RecordValidator(ValueGrammar valueGrammar, GedcomVersion gedcomVersion, TagTreeGrammar tagTreeGrammar) {
+        this(valueGrammar, gedcomVersion, tagTreeGrammar, ExtensionSchema.empty());
+    }
+
+    public RecordValidator(ValueGrammar valueGrammar, GedcomVersion gedcomVersion, TagTreeGrammar tagTreeGrammar, ExtensionSchema extensionSchema) {
         this.valueGrammar = valueGrammar;
         this.gedcomVersion = gedcomVersion;
         this.tagTreeGrammar = tagTreeGrammar;
+        this.extensionSchema = extensionSchema;
     }
 
     public RecordResult validate(InputRecord inputRecord, TagTree tagTree) {
@@ -94,6 +100,12 @@ public class RecordValidator {
 
         RecordResult validateExtensionRecord(InputRecord inputRecord) {
             warningCollector.redirect(result::add);
+            InputLine inputLine = inputRecord.getInputLine();
+
+            if (extensionSchema.getRelocatedStructure(inputLine.getTag()) != null) {
+                warningCollector.warning(inputLine, "Relocated structure " + inputLine.getTag() + " cannot be used as a record");
+            }
+
             validateExtensionStructure(inputRecord);
             return result;
         }
@@ -188,7 +200,24 @@ public class RecordValidator {
                         validateRecord(inputrecord2, tagTree3); // recurse
                     }
                 } else if (gedcomVersion.is70()) {
-                    validateExtensionStructure(inputrecord2);
+                    TagTree relocated = extensionSchema.getRelocatedStructure(tag2);
+
+                    if (relocated == null) {
+                        validateExtensionStructure(inputrecord2);
+                    } else {
+                        // A relocated standard structure may only appear where its structure type is not already documented
+                        String structureId = relocated.getSyntaxTreeNode().getSyntaxElementId();
+
+                        for (TagTree tagTree2 : tagTree1.getSubtrees()) {
+                            if (tagTree2.getSyntaxTreeNode().getSyntaxElementId().equals(structureId)) {
+                                warningCollector.warning(inputLine2, "Relocated structure " + tag2 + " is not allowed under " + tag1
+                                        + ", which already has a " + tagTree2.getSyntaxTreeNode().getTag() + " substructure of type " + structureId);
+                                break;
+                            }
+                        }
+
+                        validateRecord(inputrecord2, relocated);
+                    }
                 }
             }
         }
@@ -213,7 +242,13 @@ public class RecordValidator {
                 }
 
                 if (tag.isUserDefined()) {
-                    validateExtensionStructure(child, tag);
+                    TagTree relocated = extensionSchema.getRelocatedStructure(tag);
+
+                    if (relocated == null) {
+                        validateExtensionStructure(child, tag);
+                    } else {
+                        validateRecord(child, relocated);
+                    }
                 } else {
                     validateExtensionDefinedSubstructure(child.getInputLine(), extensionTag);
                     validateExtensionStructure(child, extensionTag);
@@ -272,11 +307,6 @@ public class RecordValidator {
 
         private void validateLine(InputLine inputLine, SyntaxTreeNode syntaxTreeNode) {
             Tag inputLineTag = inputLine.getTag();
-
-            if (inputLineTag.isUserDefined()) {
-                return;
-            }
-
             String syntaxElementId = syntaxTreeNode.getSyntaxElementId();
             String value = inputLine.getValue();
 

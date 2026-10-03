@@ -1,0 +1,16 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+1 SCHMA
+2 TAG _DATE https://gedcom.io/terms/v7/DATE
+2 TAG _DATE https://gedcom.io/terms/v7/DATE-exact
+2 TAG _INDI https://gedcom.io/terms/v7/record-INDI
+0 @I1@ INDI
+1 NAME John /Doe/
+2 _DATE NOT A DATE
+2 _DATE 1 JAN 2000
+3 BOGUS x
+1 BIRT
+2 _DATE 1 JAN 2000
+0 @X1@ _DATE
+0 TRLR

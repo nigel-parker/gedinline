@@ -25,4 +25,17 @@ class TagTreeGrammarSpec extends Specification {
             'HEAD'  | ['']
             'BOGUS' | null
     }
+
+    void 'structures can be looked up by their GEDCOM 7 identifier'() {
+
+        given:
+
+            def grammar = new TagTreeGrammar(V_70)
+
+        expect:
+
+            grammar.getStructure('g7:DATE').subtrees*.syntaxTreeNode*.getTag()*.tag as Set == ['TIME', 'PHRASE'] as Set
+            grammar.getStructure('g7:INDI-NAME').subTags*.tag.containsAll(['GIVN', 'SURN', 'NOTE', 'SNOTE'])
+            grammar.getStructure('g7:NO-SUCH') == null
+    }
 }
