@@ -27,6 +27,7 @@ class Validator {
             'DateExact',
             'DatePeriod',
             'Email',
+            'ExtensionEnumValue',
             'ExtensionTag',
             'FileReference',
             'Language',

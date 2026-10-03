@@ -51,6 +51,10 @@ class ExpressionParser70Spec extends Specification {
 
             '[0|1|2|3]'            | '3'              || true  | '3'           | ''
 
+            '[M|F|ExtensionEnumValue]' | '_OTHER'     || true  | '_OTHER'      | ''
+            '[M|F|ExtensionEnumValue]' | 'OTHER'      || false | null          | 'OTHER'
+            'list:[A|ExtensionEnumValue]' | 'A, _B'   || true  | ''            | ''
+
             'regex:_[A-Z0-9_]* .*' | '_A URI'         || true  | ''            | ''
 
             'list:[A|B|C]'         | 'B, A'           || true  | ''            | ''
