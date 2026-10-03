@@ -129,6 +129,8 @@ class GedInlineValidatorSpec extends FileReaderSpecification {
 
             'extension-calendar.ged'        || 0                    | ''
             'extension-enum-values.ged'     || 0                    | ''
+            'extension-pointers.ged'        || 0                    | ''
+            'extension-pointers-bad.ged'    || 2                    | "Can't find pointer reference @NOPE@ in file"
             'extension-enum-values-bad.ged' || 3                    | ''
             'fs-escapes.ged'           || 0                    | ''
             'fs-extension-record.ged'  || 0                    | ''

@@ -9,6 +9,9 @@ class XrefCollector {
 
     Map<String, XrefStore> map = [:]
 
+    // GEDCOM 7 pointers under extension tags: these may point to a record of any type
+    private Set<Pointer> extensionPointers = [] as Set
+
     XrefCollector() {
         XrefType.values().each { XrefType xrefType ->
             map.put(xrefType.toString(), new XrefStore())
@@ -20,17 +23,29 @@ class XrefCollector {
     }
 
     void addPointer(Pointer pointer, Tag tag) {
-        if (pointer.isValid() && !tag.isUserDefined()) {
+        if (!pointer.isValid()) {
+            return
+        }
+
+        if (tag.isUserDefined()) {
+            if (pointer.gedcomVersion.is70() && !pointer.isVoid()) {
+                extensionPointers << pointer
+            }
+        } else {
             getXrefStore(tag).addPointer(pointer)
         }
     }
 
     Set<Pointer> getUnsatisfiedPointers() {
         def set = [] as Set
+        def allLabels = [] as Set
 
         map.keySet().each { String key ->
             set.addAll(map[key].getUnsatisfiedPointers())
+            allLabels.addAll(map[key].labels)
         }
+
+        set.addAll(extensionPointers.findAll { !allLabels.contains(it) })
 
         set
     }

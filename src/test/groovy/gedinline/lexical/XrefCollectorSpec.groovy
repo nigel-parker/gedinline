@@ -91,4 +91,49 @@ class XrefCollectorSpec extends Specification {
 
             xrefCollector.getUnsatisfiedPointers() == [p3] as Set
     }
+
+    void 'GEDCOM 7 pointers under extension tags must resolve to a record of any type'() {
+
+        given:
+
+            def indiTag = new Tag('INDI')
+            def locTag = new Tag('_LOC')
+            def fooTag = new Tag('_FOO')
+            def xrefCollector = new XrefCollector()
+            def gedcomVersion = GedcomVersion.V_70
+
+            def i1 = new Pointer('@I1@', gedcomVersion)
+            def l1 = new Pointer('@L1@', gedcomVersion)
+            def nope = new Pointer('@NOPE@', gedcomVersion)
+            def pVoid = new Pointer('@VOID@', gedcomVersion)
+
+        when:
+
+            xrefCollector.addPointer(i1, fooTag)
+            xrefCollector.addPointer(l1, fooTag)
+            xrefCollector.addPointer(nope, fooTag)
+            xrefCollector.addPointer(pVoid, fooTag)
+            xrefCollector.addLabel(i1, indiTag)
+            xrefCollector.addLabel(l1, locTag)
+
+        then:
+
+            xrefCollector.getUnsatisfiedPointers() == [nope] as Set
+    }
+
+    void 'pointers under user-defined tags are not checked before GEDCOM 7'() {
+
+        given:
+
+            def fooTag = new Tag('_FOO')
+            def xrefCollector = new XrefCollector()
+
+        when:
+
+            xrefCollector.addPointer(new Pointer('@NOPE@', GedcomVersion.V_551), fooTag)
+
+        then:
+
+            xrefCollector.getUnsatisfiedPointers() == [] as Set
+    }
 }
