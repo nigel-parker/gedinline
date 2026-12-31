@@ -4,6 +4,7 @@ import gedinline.lexical.GedcomVersion;
 import gedinline.lexical.InputLine;
 import gedinline.lexical.InputRecord;
 import gedinline.lexical.Tag;
+import gedinline.value.Pointer;
 
 import java.io.PrintWriter;
 
@@ -13,6 +14,7 @@ public class StructureListener {
 
     private long millis;
     private OutputReport outputReport;
+    private Pointer headerSubmitter;
 
     public StructureListener(PrintWriter printWriter) {
         millis = System.currentTimeMillis();
@@ -102,8 +104,12 @@ public class StructureListener {
             outputReport.reportValue(SOURCE_VERSION, value);
         } else if (tag.equals(Tag.DATE) && parentTag != null && parentTag.equals(Tag.HEAD)) {
             outputReport.reportValue(DATE, value);
+        } else if (tag.equals(Tag.SUBM) && parentTag != null && parentTag.equals(Tag.HEAD)) {
+            headerSubmitter = inputLine.getPointer();
         } else if (tag.equals(Tag.NAME) && parentTag != null && parentTag.equals(Tag.SUBM)) {
-            outputReport.reportValue(SUBMITTED_BY, value);
+            if (headerSubmitter == null || headerSubmitter.equals(parentRecord.getInputLine().getLabel())) {
+                outputReport.reportValue(SUBMITTED_BY, value);
+            }
         } else if (tag.equals(Tag.VERS) && parentTag != null && parentTag.equals(Tag.GEDC)) {
             if (!outputReport.hasKey(GEDCOM_VERSION_IN_FILE)) {
                 outputReport.reportValue(GEDCOM_VERSION_IN_FILE, value);
