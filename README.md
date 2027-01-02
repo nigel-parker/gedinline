@@ -19,11 +19,11 @@ on your command line. GED-inline has been tested specifically with Java 17, Java
 
 #### Downloading GED-inline
 
-The simplest way to get GED-inline is to download the file `gedinline-4.1.2.jar` from the
+The simplest way to get GED-inline is to download the file `gedinline-4.1.3.jar` from the
 [latest release](https://github.com/nigel-parker/gedinline/releases/latest). Nothing else needs to be installed,
 and there is nothing to build.
 
-The current version of GED-inline is 4.1.2
+The current version of GED-inline is 4.1.3
 
 #### Building GED-inline from source
 
@@ -55,33 +55,33 @@ on Windows, or
 ```
 
 on Mac or Linux. If everything goes well you should see a 'BUILD SUCCESSFUL' message, and the jar file is in
-`build/libs/gedinline-4.1.2.jar`.
+`build/libs/gedinline-4.1.3.jar`.
 
 ### Running the standalone version
 
 GED-inline is run from the command line. In the folder where you saved the jar file, type
 
 ```
-java -jar gedinline-4.1.2.jar my-family-tree.ged
+java -jar gedinline-4.1.3.jar my-family-tree.ged
 ```
 
 where `my-family-tree.ged` is the GEDCOM file you want to validate. To save the result, redirect the output to a
 file:
 
 ```
-java -jar gedinline-4.1.2.jar my-family-tree.ged > report.txt
+java -jar gedinline-4.1.3.jar my-family-tree.ged > report.txt
 ```
 
 If you have built GED-inline from source, you can try it out on an example file from the project:
 
 ```
-java -jar build/libs/gedinline-4.1.2.jar build/resources/test/gedcom-files/harvey-70.ged
+java -jar build/libs/gedinline-4.1.3.jar build/resources/test/gedcom-files/harvey-70.ged
 ```
 
 ### The jar file
 
 GED-inline can also be used as a Java library. Add the jar file to your classpath: either the downloaded
-`gedinline-4.1.2.jar`, or `build/libs/gedinline-4.1.2.jar` if you built it yourself. The jar is
+`gedinline-4.1.3.jar`, or `build/libs/gedinline-4.1.3.jar` if you built it yourself. The jar is
 self-contained: it includes the libraries GED-inline needs (Groovy 4 and Apache Commons Validator).
 
 Validation is performed by the gedinline.main.GedInlineValidator class. The validator requires a GEDCOM file to analyse and a PrintWriter to write the validation report to. Create it like this:

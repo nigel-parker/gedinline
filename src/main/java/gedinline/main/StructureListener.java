@@ -19,6 +19,9 @@ public class StructureListener {
     private OutputReport outputReport;
     private final Set<String> userDefinedTags = new TreeSet<>();
 
+    // The submitter record the header points to, or null if the header names no submitter
+    private String headerSubmitter;
+
     public StructureListener(PrintWriter printWriter) {
         millis = System.currentTimeMillis();
         outputReport = new OutputReport(printWriter);
@@ -129,8 +132,14 @@ public class StructureListener {
             outputReport.reportValue(SOURCE_VERSION, value);
         } else if (tag.equals(Tag.DATE) && parentTag != null && parentTag.equals(Tag.HEAD)) {
             outputReport.reportValue(DATE, value);
+        } else if (tag.equals(Tag.SUBM) && parentTag != null && parentTag.equals(Tag.HEAD)) {
+            if (inputLine.getPointer() != null) {
+                headerSubmitter = inputLine.getPointer().toString();
+            }
         } else if (tag.equals(Tag.NAME) && parentTag != null && parentTag.equals(Tag.SUBM)) {
-            outputReport.reportValue(SUBMITTED_BY, value);
+            if (isHeaderSubmitter(parentRecord.getInputLine())) {
+                outputReport.reportValue(SUBMITTED_BY, value);
+            }
         } else if (tag.equals(Tag.VERS) && parentTag != null && parentTag.equals(Tag.GEDC)) {
             if (!outputReport.hasKey(GEDCOM_VERSION_IN_FILE)) {
                 outputReport.reportValue(GEDCOM_VERSION_IN_FILE, value);
@@ -138,6 +147,15 @@ public class StructureListener {
         } else if (tag.equals(Tag.CHAR)) {
             outputReport.reportValue(ENCODING, value);
         }
+    }
+
+    // Without a submitter pointer in the header, any submitter record will do
+    private boolean isHeaderSubmitter(InputLine submitter) {
+        if (headerSubmitter == null) {
+            return true;
+        }
+
+        return submitter.hasLabel() && submitter.getLabel().toString().equals(headerSubmitter);
     }
 
     public void handleLogWarning(int lineNumber, String s) {
