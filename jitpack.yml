@@ -1,0 +1,3 @@
+# JitPack builds with Java 8 by default; the build targets Java 17
+jdk:
+  - openjdk17
